@@ -4,7 +4,7 @@ import copy, json, re
 from .llm import LLMError
 from .models import ValidationError
 
-FREE = ("free", "vegan", "plant", "flax", "coconut aminos", "oat milk", "rice noodles", "sunflower", "chickpeas (mashed)")
+FREE = ("free", "vegan", "plant", "flax", "coconut aminos", "oat milk", "rice noodles", "sunflower", "chickpeas (mashed)", "corn tortilla", "gluten-free")
 MEATS = ["chicken", "beef", "turkey", "steak", "salmon", "tuna", "shrimp"]
 KW = {"gluten": ["pasta", "bread", "tortilla", "flour", "granola", "soy sauce", "noodle"],
       "dairy": ["milk", "yogurt", "cheese", "butter", "cream"], "egg": ["egg", "mayonnaise"],

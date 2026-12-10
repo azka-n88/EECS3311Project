@@ -8,3 +8,7 @@ _pycache_/
 *.db
 exports/
 .DS_Store
+my-agent.jar
+java-launcher/out/
+java-launcher/manifest.txt
+results/

@@ -1,0 +1,15 @@
+*
+!Dockerfile
+!evaluate.py
+!preflight.py
+!java_session.py
+!local_model.py
+!requirement.md
+!my-agent.jar
+!culinarymind
+!culinarymind/**
+!data
+!data/**
+**/__pycache__
+.env
+*.db
