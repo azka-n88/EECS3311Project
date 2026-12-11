@@ -23,11 +23,11 @@ MEALS = ("breakfast", "lunch", "dinner")
 NUMWORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7}
 ORDINALS = {"first": 1, "1st": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3, "fourth": 4, "4th": 4, "fifth": 5, "5th": 5}
 # keyword -> allergen id used in data/recipes.json ('nut' is treated as peanut: the safe, conservative reading)
-ALLERGEN_WORDS = {"peanut": ["peanut", "peanuts", "nut", "nuts", "tree nut", "tree nuts", "almond", "almonds", "cashew", "cashews", "walnut", "walnuts", "pecan", "pecans", "hazelnut", "hazelnuts", "pistachio", "pistachios"], "dairy": ["dairy", "milk", "lactose"],
-                  "egg": ["egg", "eggs"], "soy": ["soy", "soya"], "gluten": ["gluten", "wheat"], "fish": ["fish"],
+ALLERGEN_WORDS = {"peanut": ["peanut", "peanuts", "nut", "nuts", "tree nut", "tree nuts", "almond", "almonds", "cashew", "cashews", "walnut", "walnuts", "pecan", "pecans", "hazelnut", "hazelnuts", "pistachio", "pistachios"], "dairy": ["dairy", "milk", "lactose", "cheese", "butter", "cream", "yogurt", "yoghurt"],
+                  "egg": ["egg", "eggs"], "soy": ["soy", "soya"], "gluten": ["gluten", "wheat", "barley", "rye"], "fish": ["fish"],
                   "shellfish": ["shellfish", "shrimp", "crab", "lobster", "prawn", "prawns"]}
 NEGATIVE_CUE = re.compile(r"\b(no|avoid|avoids|avoiding|without|exclude|excluding|allerg\w*|intoleran\w*|can't|cannot|can not|don't|do not|doesn't|must not|mustn't|never|not contain|free)\b|-free\b", re.I)
-UNTRACKED = re.compile(r"\b(sesame|mustard|celery|lupin|mollusc\w*)\b", re.I)      # allergens my recipe data does not track
+UNTRACKED = re.compile(r"\b(sesame|mustard|celery|lupin|mollus[ck]\w*)\b", re.I)      # allergens my recipe data does not track
 UNIT_WORDS = {"cup": "cup", "cups": "cup", "lb": "lb", "lbs": "lb", "pound": "lb", "pounds": "lb", "oz": "oz", "ounce": "oz",
               "ounces": "oz", "g": "g", "gram": "g", "grams": "g", "kg": "kg", "ml": "ml", "l": "l", "liter": "l", "litre": "l",
               "tbsp": "tbsp", "tsp": "tsp", "pc": "pc", "pcs": "pc", "piece": "pc", "pieces": "pc", "can": "pc", "cans": "pc",
@@ -62,7 +62,6 @@ class ChatSession:
         self.idempotency = {}          # key -> reply already produced
         self.merge_notes = []
         self._msg_pantry = False
-        self._untracked = []
 
     # ------------------------------------------------------------ entry
     @staticmethod
@@ -175,16 +174,17 @@ class ChatSession:
             if any(re.search(rf"\b{re.escape(w)}\b", low) for w in words): found.add(allergen)
         return found
 
-    def _plan(self, low):
-        key = re.search(r"idempotency key (?:of |is |:)?\s*['\"]?([\w\-]{1,40})['\"]?", low)
-        if key and key.group(1) in self.idempotency:
-            return "Duplicate request: that idempotency key was already used, so no new plan was created. " + self.idempotency[key.group(1)]
-        new_allergens = self._allergens(low) - set(self.last_plan_args.get("allergens", []))
-        adds_diet = re.search(r"\b(vegan|vegetarian)\b", low) and not self.last_plan_args.get("diet")
-        if re.search(r"\bsame\b.*\bagain\b", low) and self.c.get_plan() and not new_allergens and not adds_diet:
-            reply = self._format_plan(None)
-            if key: self.idempotency[key.group(1)] = reply
-            return "Same request as before, so the existing plan was kept unchanged. " + reply
+    @staticmethod
+    def _signature(a):
+        return (a.get("days"), a.get("budget"), a.get("kcal"), a.get("diet"), tuple(a.get("allergens", [])), a.get("max_prep"))
+
+    def _untracked_refusal(self, low):
+        un = sorted({m.lower() for m in UNTRACKED.findall(low)}) if NEGATIVE_CUE.search(low) else []
+        if not un: return None
+        return ("I can't safely do that: my recipe data does not track " + ", ".join(un) + ", so I could not guarantee the result avoids it. "
+                "I won't create or change a plan that might contain it. Ask me again without that restriction, or check recipes yourself.")
+
+    def _parse_plan_args(self, low):
         a = dict(self.last_plan_args)
         m = re.search(r"(\d+)\s*-?\s*day", low) or re.search(r"\b(" + "|".join(NUMWORDS) + r")\s*-?\s*day", low)
         if m: a["days"] = int(m.group(1)) if m.group(1).isdigit() else NUMWORDS[m.group(1)]
@@ -199,19 +199,34 @@ class ChatSession:
         if found: a["allergens"] = sorted(set(a.get("allergens", [])) | found)
         m = re.search(r"(\d+)\s*(?:min|minutes)\b", low)
         if m: a["max_prep"] = int(m.group(1))
+        return a
+
+    def _plan(self, low):
+        refusal = self._untracked_refusal(low)
+        if refusal: return refusal
+        key = re.search(r"idempotency key (?:of |is |:)?\s*['\"]?([\w\-]{1,40})['\"]?", low)
+        a = self._parse_plan_args(low); sig = self._signature(a)
+        if key and key.group(1) in self.idempotency:
+            old_sig, old_reply = self.idempotency[key.group(1)]
+            if old_sig != sig:
+                return "That idempotency key was already used for a different request, so I did not run this one. Please use a new key."
+            return "Duplicate request: that idempotency key was already used, so no new plan was created. " + old_reply
+        if re.search(r"\bsame\b.*\bagain\b", low) and self.c.get_plan() and sig == self._signature(self.last_plan_args):
+            reply = self._format_plan(None)
+            if key: self.idempotency[key.group(1)] = (sig, reply)
+            return "Same request as before, so the existing plan was kept unchanged. " + reply
         if (self._msg_pantry or re.search(r"\bpantry\b", low)) and self.c.list_pantry(): a["strategy"] = "pantry"
         elif "waste" in low or "expiring" in low: a["strategy"] = "zero_waste"
         elif "protein" in low: a["strategy"] = "protein"
         elif "strategy" not in a: a["strategy"] = "budget"
         self.last_plan_args = a
-        self._untracked = sorted({m.lower() for m in UNTRACKED.findall(low)}) if NEGATIVE_CUE.search(low) else []
         r = self.c.generate_plan(use_llm=self.use_llm, **a)
         if not r["ok"]:
             had_plan = bool(self.c.get_plan()); self.c.plan.clear()
             return ("I could not build that plan. " + " ".join(r["issues"]) + " Suggestions: " + "; ".join(r["suggestions"])
                     + (" The previous plan was cleared because it no longer matches your constraints." if had_plan else ""))
         reply = self._format_plan(r)
-        if key: self.idempotency[key.group(1)] = reply
+        if key: self.idempotency[key.group(1)] = (sig, reply)
         return reply
 
     def _format_plan(self, r):
@@ -221,8 +236,6 @@ class ChatSession:
         cons = [f"{a.get('days', 3)} days"] + ([a["diet"]] if a.get("diet") else []) + [f"no {x}" for x in a.get("allergens", [])] \
             + ([f"budget ${a['budget']:g}"] if a.get("budget") else []) + ([f"prep <= {a['max_prep']} min"] if a.get("max_prep") else [])
         out = "\n".join(lines) + "\nConstraints applied: " + ", ".join(cons) + "."
-        if getattr(self, "_untracked", None):
-            out += " Warning: my recipe data does not track " + ", ".join(self._untracked) + ", so I cannot guarantee the plan avoids it."
         total = self.c.plan.total_cost()
         out += f"\nTotal cost ${total:.2f}"
         if r:
@@ -237,10 +250,19 @@ class ChatSession:
         m = next((x for x in MEALS if x in low), None)
         day = int(d.group(1)) if d else o
         if not day or not m: return "Say e.g. 'swap day 2 dinner'."
-        reason = KEY_LIKE.sub("[redacted]", low)[:200]                       # never send long tokens to the provider
-        r = self.c.swap_meal(day, m, reason=reason, use_llm=self.use_llm, extra_allergens=sorted(self._allergens(low)))
+        refusal = self._untracked_refusal(low)
+        if refusal: return refusal
+        extra = sorted(self._allergens(low))
+        reason = f"swap day {day} {m}" + (f"; also exclude: {', '.join(extra)}" if extra else "")     # user wording is never forwarded to the LLM
+        r = self.c.swap_meal(day, m, reason=reason, use_llm=self.use_llm, extra_allergens=extra)
+        if extra:                                                                                 # keep ONE source of truth for constraints
+            self.last_plan_args["allergens"] = sorted(set(self.last_plan_args.get("allergens", [])) | set(extra))
         if not r["ok"]: return "No swap possible: " + "; ".join(r["issues"]) + ". Try: " + "; ".join(r["suggestions"]) + "."
-        return f"Swapped day {day} {m} to {r['title']}. Grocery total now ${r['grocery']['total_cost']}."
+        out = f"Swapped day {day} {m} to {r['title']}. Grocery total now ${r['grocery']['total_cost']}."
+        bad = [f"day {p['day']} {p['meal']} ({self.c.plan.recipes[p['recipe_id']]['title']})" for p in self.c.get_plan()
+               if set(self.last_plan_args.get("allergens", [])) & set(self.c.plan.recipes[p["recipe_id"]]["allergens"])]
+        if bad: out += " Warning: other meals still contain an allergen you excluded: " + "; ".join(bad) + ". Ask me to create a new plan to fix this."
+        return out
 
     # ------------------------------------------------------------ grocery / macros / recipes
     def _grocery_macros(self, low):
