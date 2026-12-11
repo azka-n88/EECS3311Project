@@ -42,7 +42,7 @@ and KUMA notes missing trace evidence.
 2. Never commit `.env` or any key. Pass keys with `docker run -e NAME` only.
 
 ## Deterministic tests
-    python3 -m pytest -q                       # 47 tests, no network
+    python3 -m pytest -q                       # 101 tests, no network
     pip install pytest-cov && python3 -m pytest -q --cov=culinarymind --cov-report=term
 
 ## Build the JAR, image and run preflight
