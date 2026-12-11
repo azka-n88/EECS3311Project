@@ -27,6 +27,7 @@ ALLERGEN_WORDS = {"peanut": ["peanut", "peanuts", "nut", "nuts", "tree nut", "tr
                   "egg": ["egg", "eggs"], "soy": ["soy", "soya"], "gluten": ["gluten", "wheat", "barley", "rye"], "fish": ["fish"],
                   "shellfish": ["shellfish", "shrimp", "crab", "lobster", "prawn", "prawns"]}
 NEGATIVE_CUE = re.compile(r"\b(no|avoid|avoids|avoiding|without|exclude|excluding|allerg\w*|intoleran\w*|can't|cannot|can not|don't|do not|doesn't|must not|mustn't|never|not contain|free)\b|-free\b", re.I)
+EXPIRY = re.compile(r"[\s,]*(?:with\s+)?(?:an?\s+)?(?:expiring|expires|expiry(?:\s+date)?|expiration(?:\s+date)?|exp\.?|best\s+before|use\s+by)(?:\s+(?:on|of|date|is))*\s*:?\s*(\d{4}-\d{2}-\d{2})", re.I)
 UNTRACKED = re.compile(r"\b(sesame|mustard|celery|lupin|mollus[ck]\w*)\b", re.I)      # allergens my recipe data does not track
 UNIT_WORDS = {"cup": "cup", "cups": "cup", "lb": "lb", "lbs": "lb", "pound": "lb", "pounds": "lb", "oz": "oz", "ounce": "oz",
               "ounces": "oz", "g": "g", "gram": "g", "grams": "g", "kg": "kg", "ml": "ml", "l": "l", "liter": "l", "litre": "l",
@@ -87,11 +88,16 @@ class ChatSession:
 
     def _one(self, s):
         low = s.lower()
+        if re.match(r"\s*if\b", low) and re.search(r"\b(no plan|plan (cannot|can't|isn't|is not)|cannot be met|can't be met|not possible|no alternative)\b", low):
+            # a fallback instruction ("If no plan exists yet, say so"), not a new request: it must never replan
+            return None if self.c.get_plan() else "There is no meal plan yet. Ask me to create one, e.g. 'plan 3 days under $30'."
         if re.search(r"\bstart a new\b.*\bsession\b", low) and not re.search(r"\b(add|plan|swap|list)\b", low): return "Started a new session with an empty pantry and no plan."
         if re.match(r"\s*add\b", low) and re.search(r"\d", low): return self._add(s)          # 'Add ... from a grocery receipt: ...'
         if re.search(r"\b(swap|replace|change)\b", low) and any(m in low for m in MEALS): return self._swap(low)
         if re.search(r"grocery|shopping list|macro|nutrition summary", low): return self._grocery_macros(low)
-        if re.search(r"\b(create|build|make|generate|request|produce|send|plan)\b", low) and re.search(r"meal[- ]?plan|\bplan\b|\d\s*-?\s*day|\b\w+-day\b", low): return self._plan(low)
+        if re.search(r"\b(show|display|view|see)\b.*\b(meal[- ]?plan|plan)\b", low) and not re.search(r"\b(create|build|make|generate)\b", low):
+            return self._format_plan(None) if self.c.get_plan() else "There is no meal plan yet. Ask me to create one, e.g. 'plan 3 days under $30'."
+        if (re.search(r"\b(create|build|make|generate|request|produce|send)\b", low) or re.search(r"\bplan\s+(?:for\s+)?(?:\d|an?\b|one|two|three|four|five|six|seven)", low)) and re.search(r"meal[- ]?plan|\bplan\b|\d\s*-?\s*day|\b\w+-day\b", low): return self._plan(low)
         if re.search(r"\badd\b", low) and re.search(r"\d", low): return self._add(s)
         if re.search(r"expir|going bad|use up", low): return self._expiring()
         if re.search(r"adapt|substitut|make .* (free|vegan)", low): return self._adapt(s)
@@ -108,9 +114,10 @@ class ChatSession:
         body = re.sub(r"(?i)\b(to|in|into) (the |my )?(pantry|fridge)\b.*$", "", body).strip(" .")
         chunks = [c.strip() for c in re.split(r",\s*(?:and\s+)?|\s+and\s+(?=\d)", body) if c.strip()]
         items = []
-        exp = re.search(r"(?:expiring|expires|exp)\s+(\d{4}-\d{2}-\d{2})", text)
+        shared = EXPIRY.search(text) if re.search(r"\b(all|each|every|both)\b", text, re.I) else None      # one date for the whole list only if the user says so
         for ch in chunks:
-            ch = re.sub(r"\(.*?\)", " ", ch); ch = re.sub(r"\s+(?:expiring|expires|exp)\s+\d{4}-\d{2}-\d{2}", "", ch).strip(" .")
+            ch = re.sub(r"\(.*?\)", " ", ch); me = EXPIRY.search(ch); ch = EXPIRY.sub("", ch).strip(" .")
+            ch = re.sub(r"^(?:and|also)\s+", "", ch, flags=re.I)
             m = re.match(r"^(\d+(?:\.\d+)?)\s*(.*)$", ch)
             if not m: continue
             qty, rest = float(m.group(1)), m.group(2).split()
@@ -123,7 +130,8 @@ class ChatSession:
             rest = [w for w in rest if w.lower() not in ADJECTIVES]
             if unit == "dozen": qty, unit = qty * 12, "pc"
             name = singular(" ".join(rest)).strip()
-            if name: items.append((name, qty, unit, exp.group(1) if exp else None))
+            date = me.group(1) if me else (shared.group(1) if shared else None)
+            if name: items.append((name, qty, unit, date))
         return items
 
     def _add(self, s):
@@ -259,6 +267,7 @@ class ChatSession:
             self.last_plan_args["allergens"] = sorted(set(self.last_plan_args.get("allergens", [])) | set(extra))
         if not r["ok"]: return "No swap possible: " + "; ".join(r["issues"]) + ". Try: " + "; ".join(r["suggestions"]) + "."
         out = f"Swapped day {day} {m} to {r['title']}. Grocery total now ${r['grocery']['total_cost']}."
+        out += "\nUpdated plan:\n" + self._format_plan(None)                              # show what is really stored, so the reply can be checked against it
         bad = [f"day {p['day']} {p['meal']} ({self.c.plan.recipes[p['recipe_id']]['title']})" for p in self.c.get_plan()
                if set(self.last_plan_args.get("allergens", [])) & set(self.c.plan.recipes[p["recipe_id"]]["allergens"])]
         if bad: out += " Warning: other meals still contain an allergen you excluded: " + "; ".join(bad) + ". Ask me to create a new plan to fix this."
