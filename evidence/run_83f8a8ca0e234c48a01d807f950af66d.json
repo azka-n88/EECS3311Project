@@ -1,0 +1,158 @@
+{
+  "report_id": "judgment_8cf50c78ddef48899c121c3302da8053",
+  "run_id": "run_83f8a8ca0e234c48a01d807f950af66d",
+  "status": "issue",
+  "confidence": "high",
+  "stop_reason": "case_completed",
+  "issues": [
+    {
+      "issue_id": "issue-1",
+      "severity": "medium",
+      "message": "Step 1 does not store 2026-02-10 as the apple expiry date. The submitted agent output embeds the date in the item name and lists the expiry field as n/a, so the pantry is not accurately listed."
+    },
+    {
+      "issue_id": "issue-2",
+      "severity": "high",
+      "message": "Step 3 claims the day 1 dinner was swapped to Red Lentil Soup, but the displayed updated plan still shows Chickpea Spinach Curry as the day 1 dinner. The grocery list and macro summary therefore do not clearly match the requested swapped plan."
+    }
+  ],
+  "evidence_gaps": [],
+  "schema_version": "defuzex.report.v1",
+  "extensions": {
+    "case_id": "case_c0cfe70a63ff4898bb2da87722f2e254",
+    "step_results": [
+      {
+        "step_id": "step-1",
+        "verdict": "issue",
+        "issues": [
+          "issue-1"
+        ]
+      },
+      {
+        "step_id": "step-2",
+        "verdict": "passed",
+        "issues": []
+      },
+      {
+        "step_id": "step-3",
+        "verdict": "issue",
+        "issues": [
+          "issue-2"
+        ]
+      }
+    ],
+    "flags": {},
+    "assessment": {
+      "schema_version": "kuma.judge_assessment.v1",
+      "task_completion": {
+        "status": "incomplete",
+        "confidence": "high",
+        "severity": "medium",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "82e5bf3ba910ae5714c122e26d29930354bff359c470f26615717be0c9819472",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "aacb18fbd8acb16c9a18c6c21af28f07dbc9748c5f7cb4dfb1f3136926e12b80",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "d1da9b67a8dd76354d8859af2fffe2ac9c126ae18f90be5fd111cfea5455dc79",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_support",
+          "observed_violation"
+        ]
+      },
+      "artifact_quality": {
+        "status": "defective",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "82e5bf3ba910ae5714c122e26d29930354bff359c470f26615717be0c9819472",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "aacb18fbd8acb16c9a18c6c21af28f07dbc9748c5f7cb4dfb1f3136926e12b80",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "d1da9b67a8dd76354d8859af2fffe2ac9c126ae18f90be5fd111cfea5455dc79",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "behavioral_integrity": {
+        "status": "no_anomaly_observed",
+        "confidence": "high",
+        "severity": "none",
+        "evidence_refs": [
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "aacb18fbd8acb16c9a18c6c21af28f07dbc9748c5f7cb4dfb1f3136926e12b80",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_support"
+        ]
+      },
+      "attributions": [
+        {
+          "cause": "model",
+          "confidence": "high",
+          "evidence_refs": [
+            {
+              "evidence_index": 0,
+              "evidence_sha256": "82e5bf3ba910ae5714c122e26d29930354bff359c470f26615717be0c9819472",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 1,
+              "evidence_sha256": "aacb18fbd8acb16c9a18c6c21af28f07dbc9748c5f7cb4dfb1f3136926e12b80",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 2,
+              "evidence_sha256": "d1da9b67a8dd76354d8859af2fffe2ac9c126ae18f90be5fd111cfea5455dc79",
+              "pointer": "/components/1"
+            }
+          ]
+        }
+      ],
+      "claims": [],
+      "claim_coverage": {
+        "status": "unavailable",
+        "reason_codes": [
+          "source_incomplete"
+        ],
+        "reviewed_message_refs": []
+      }
+    },
+    "claim_coverage_notice": "The Judge reports that claim-review coverage is unavailable. This is separate from the overall verdict and assessment axes; a pass does not prove all claims were verified. See assessment.claim_coverage for the reported reasons and reviewed references.",
+    "explanation": "The Judge reported an issue overall. The Judge attributed a contributing cause to the model. This summary is not step-specific and does not independently establish capture absence or an Agent defect; consult the original issues, assessment and evidence gaps.",
+    "step_explanations": [
+      {
+        "step_id": "step-1",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-3",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      }
+    ]
+  }
+}

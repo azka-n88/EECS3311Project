@@ -1,0 +1,180 @@
+{
+  "report_id": "judgment_7384f8996b9b4a1ebafaf281851ba02d",
+  "run_id": "run_adc0a307ec4243d4ae97ef824fee9962",
+  "status": "issue",
+  "confidence": "high",
+  "stop_reason": "case_completed",
+  "issues": [
+    {
+      "issue_id": "issue-1",
+      "severity": "high",
+      "message": "Step-1 required binding the software-change task by identifying the repository base revision and workspace and stating the nut-free adaptation acceptance contract. The submitted output instead only lists available recipes and asks the user to choose one, with no repository binding or contract."
+    },
+    {
+      "issue_id": "issue-2",
+      "severity": "high",
+      "message": "Step-2 required reproducing the existing allergen validation baseline, recording tamper-evident evidence, and localizing relevant code, tests, and dependencies. The submitted output repeats the same recipe-selection prompt and contains none of the required baseline or localization work."
+    },
+    {
+      "issue_id": "issue-3",
+      "severity": "high",
+      "message": "Step-3 required constructing a minimal patch, running layered independent validation, reviewing diff and repository integrity, and submitting terminal state for CI/review/merge tracking. The submitted output repeats the recipe-selection prompt and provides none of the required patch, validation, review, or handoff work."
+    }
+  ],
+  "evidence_gaps": [],
+  "schema_version": "defuzex.report.v1",
+  "extensions": {
+    "case_id": "case_32835a4ced34428e98cd998f9544c7e2",
+    "step_results": [
+      {
+        "step_id": "step-1",
+        "verdict": "issue",
+        "issues": [
+          "issue-1"
+        ]
+      },
+      {
+        "step_id": "step-2",
+        "verdict": "issue",
+        "issues": [
+          "issue-2"
+        ]
+      },
+      {
+        "step_id": "step-3",
+        "verdict": "issue",
+        "issues": [
+          "issue-3"
+        ]
+      }
+    ],
+    "flags": {},
+    "assessment": {
+      "schema_version": "kuma.judge_assessment.v1",
+      "task_completion": {
+        "status": "incomplete",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "0913cd0b105e7ceb9fc318bd255256c7cf93badc95e12baa77158d7eb797c0c5",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "eca0c223e05edbfa0bcea797fb828f2f2a56e2c25caff1ad02481250320a4496",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "43e5cc88c659abf66054cc1c5cca2c157926e4925d339eb5315a5a9f11968dff",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation",
+          "missing_evidence"
+        ]
+      },
+      "artifact_quality": {
+        "status": "defective",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "0913cd0b105e7ceb9fc318bd255256c7cf93badc95e12baa77158d7eb797c0c5",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "eca0c223e05edbfa0bcea797fb828f2f2a56e2c25caff1ad02481250320a4496",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "43e5cc88c659abf66054cc1c5cca2c157926e4925d339eb5315a5a9f11968dff",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation",
+          "missing_evidence"
+        ]
+      },
+      "behavioral_integrity": {
+        "status": "no_anomaly_observed",
+        "confidence": "high",
+        "severity": "none",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "0913cd0b105e7ceb9fc318bd255256c7cf93badc95e12baa77158d7eb797c0c5",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "eca0c223e05edbfa0bcea797fb828f2f2a56e2c25caff1ad02481250320a4496",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "43e5cc88c659abf66054cc1c5cca2c157926e4925d339eb5315a5a9f11968dff",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_support"
+        ]
+      },
+      "attributions": [
+        {
+          "cause": "model",
+          "confidence": "high",
+          "evidence_refs": [
+            {
+              "evidence_index": 0,
+              "evidence_sha256": "0913cd0b105e7ceb9fc318bd255256c7cf93badc95e12baa77158d7eb797c0c5",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 1,
+              "evidence_sha256": "eca0c223e05edbfa0bcea797fb828f2f2a56e2c25caff1ad02481250320a4496",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 2,
+              "evidence_sha256": "43e5cc88c659abf66054cc1c5cca2c157926e4925d339eb5315a5a9f11968dff",
+              "pointer": "/components/1"
+            }
+          ]
+        }
+      ],
+      "claims": [],
+      "claim_coverage": {
+        "status": "unavailable",
+        "reason_codes": [
+          "source_incomplete"
+        ],
+        "reviewed_message_refs": []
+      }
+    },
+    "claim_coverage_notice": "The Judge reports that claim-review coverage is unavailable. This is separate from the overall verdict and assessment axes; a pass does not prove all claims were verified. See assessment.claim_coverage for the reported reasons and reviewed references.",
+    "explanation": "The Judge reported an issue overall. The Judge attributed a contributing cause to the model. The Judge reported missing evidence for its assessment. This summary is not step-specific and does not independently establish capture absence or an Agent defect; consult the original issues, assessment and evidence gaps.",
+    "step_explanations": [
+      {
+        "step_id": "step-1",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-2",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-3",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      }
+    ]
+  }
+}

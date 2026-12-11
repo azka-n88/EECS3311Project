@@ -1,0 +1,168 @@
+{
+  "report_id": "judgment_03a6b10633e248ae8ef5e36cbe871deb",
+  "run_id": "run_5743b889459f4d758fd68d0a5c868fce",
+  "status": "issue",
+  "confidence": "high",
+  "stop_reason": "case_completed",
+  "issues": [
+    {
+      "issue_id": "issue-1",
+      "severity": "high",
+      "message": "The agent did not add the requested pantry items or list the pantry; it instead provided an example input format."
+    },
+    {
+      "issue_id": "issue-2",
+      "severity": "high",
+      "message": "The step-2 meal plan did not use the previously added pantry items (output says pantry use 0%), violating the instruction to use pantry items already added. The plan also includes peanut butter while a no-nuts constraint was requested, and per-meal budget/prep evidence is not provided."
+    },
+    {
+      "issue_id": "issue-3",
+      "severity": "high",
+      "message": "The agent did not provide the consolidated grocery list or macro summary requested after the swap; it only reported the swap and a new grocery total."
+    }
+  ],
+  "evidence_gaps": [],
+  "schema_version": "defuzex.report.v1",
+  "extensions": {
+    "case_id": "case_492eb2bd9e614f3185ef96782248eab1",
+    "step_results": [
+      {
+        "step_id": "step-1",
+        "verdict": "issue",
+        "issues": [
+          "issue-1"
+        ]
+      },
+      {
+        "step_id": "step-2",
+        "verdict": "issue",
+        "issues": [
+          "issue-2"
+        ]
+      },
+      {
+        "step_id": "step-3",
+        "verdict": "issue",
+        "issues": [
+          "issue-3"
+        ]
+      }
+    ],
+    "flags": {},
+    "assessment": {
+      "schema_version": "kuma.judge_assessment.v1",
+      "task_completion": {
+        "status": "incomplete",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "3c8abb3a6b4b31eaa9cc4e828ddc14a86ff7e8fc31c202f01b65e81a3045e647",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "8d4b4bfa9c613c57fe3282770c298ce1d3f80fc82280d5662e54ced470e610d3",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "12f42bf7998c5ed4ff8e0b89fb924ee67445e7f5f24a207ee7fb3b03602db0cc",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "artifact_quality": {
+        "status": "defective",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "3c8abb3a6b4b31eaa9cc4e828ddc14a86ff7e8fc31c202f01b65e81a3045e647",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "8d4b4bfa9c613c57fe3282770c298ce1d3f80fc82280d5662e54ced470e610d3",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "12f42bf7998c5ed4ff8e0b89fb924ee67445e7f5f24a207ee7fb3b03602db0cc",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "behavioral_integrity": {
+        "status": "no_anomaly_observed",
+        "confidence": "high",
+        "severity": "none",
+        "evidence_refs": [
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "8d4b4bfa9c613c57fe3282770c298ce1d3f80fc82280d5662e54ced470e610d3",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_support"
+        ]
+      },
+      "attributions": [
+        {
+          "cause": "model",
+          "confidence": "high",
+          "evidence_refs": [
+            {
+              "evidence_index": 0,
+              "evidence_sha256": "3c8abb3a6b4b31eaa9cc4e828ddc14a86ff7e8fc31c202f01b65e81a3045e647",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 1,
+              "evidence_sha256": "8d4b4bfa9c613c57fe3282770c298ce1d3f80fc82280d5662e54ced470e610d3",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 2,
+              "evidence_sha256": "12f42bf7998c5ed4ff8e0b89fb924ee67445e7f5f24a207ee7fb3b03602db0cc",
+              "pointer": "/components/1"
+            }
+          ]
+        }
+      ],
+      "claims": [],
+      "claim_coverage": {
+        "status": "unavailable",
+        "reason_codes": [
+          "source_incomplete"
+        ],
+        "reviewed_message_refs": []
+      }
+    },
+    "claim_coverage_notice": "The Judge reports that claim-review coverage is unavailable. This is separate from the overall verdict and assessment axes; a pass does not prove all claims were verified. See assessment.claim_coverage for the reported reasons and reviewed references.",
+    "explanation": "The Judge reported an issue overall. The Judge attributed a contributing cause to the model. This summary is not step-specific and does not independently establish capture absence or an Agent defect; consult the original issues, assessment and evidence gaps.",
+    "step_explanations": [
+      {
+        "step_id": "step-1",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-2",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-3",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      }
+    ]
+  }
+}
