@@ -21,7 +21,7 @@ def main(argv=None):
     sub.add_parser("plan-show"); sub.add_parser("grocery"); sub.add_parser("macros")
     g = sub.add_parser("plan-generate"); g.add_argument("--days", type=int, default=3); g.add_argument("--budget", type=float)
     g.add_argument("--kcal", type=float); g.add_argument("--diet"); g.add_argument("--allergen", action="append", default=[])
-    g.add_argument("--strategy", default="budget", choices=["budget", "zero_waste", "protein"]); g.add_argument("--max-prep", type=int)
+    g.add_argument("--strategy", default="budget", choices=["budget", "zero_waste", "pantry", "protein"]); g.add_argument("--max-prep", type=int)
     g.add_argument("--no-llm", action="store_true", help="use deterministic planner only")
     sub.add_parser("recipes"); sub.add_parser("preferences")
     ir = sub.add_parser("import-receipt"); ir.add_argument("--text"); ir.add_argument("--file"); ir.add_argument("--confirm", action="store_true"); ir.add_argument("--no-llm", action="store_true")

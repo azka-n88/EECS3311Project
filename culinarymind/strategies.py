@@ -19,11 +19,20 @@ class ZeroWasteStrategy(PlanStrategy):
         hits = sum(1 for i in recipe["ingredients"] if i["name"] in ctx.get("expiring", ()))
         return hits * 10 - recipe_cost(recipe) * 0.1
 
+class PantryFirstStrategy(PlanStrategy):
+    """Prefer recipes that use ingredients already in the pantry (added after Stage 3 baseline)."""
+    name = "pantry"
+    def score(self, recipe, ctx):
+        have = ctx.get("pantry", ())
+        hits = sum(1 for i in recipe["ingredients"] if i["name"] in have)
+        exp = sum(1 for i in recipe["ingredients"] if i["name"] in ctx.get("expiring", ()))
+        return hits * 10 + exp * 5 - recipe_cost(recipe) * 0.1
+
 class HighProteinStrategy(PlanStrategy):
     name = "protein"
     def score(self, recipe, ctx): return recipe["macros"]["protein"]
 
-STRATEGIES = {s.name: s for s in (BudgetFirstStrategy(), ZeroWasteStrategy(), HighProteinStrategy())}
+STRATEGIES = {s.name: s for s in (BudgetFirstStrategy(), ZeroWasteStrategy(), PantryFirstStrategy(), HighProteinStrategy())}
 
 def get_strategy(name):
     if name not in STRATEGIES: raise ValueError(f"Unknown strategy {name!r}; choose from {list(STRATEGIES)}")

@@ -12,3 +12,5 @@ my-agent.jar
 java-launcher/out/
 java-launcher/manifest.txt
 results/
+.coverage
+results-baseline.zip

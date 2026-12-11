@@ -30,7 +30,8 @@ class AgentExecutionEngine:
     def _ctx(self, **kw):
         ctx = {"recipes": self.plan.recipes, "allergens": set(a.lower() for a in kw.get("allergens") or ()),
                "diet": kw.get("diet"), "budget": kw.get("budget"), "kcal": kw.get("kcal"),
-               "expiring": {i["name"] for i in self.pantry.expiring_soon()}}
+               "expiring": {i["name"] for i in self.pantry.expiring_soon()},
+               "pantry": {i["name"] for i in self.pantry.list_items()}}
         return ctx
 
     def _pool(self, ctx, max_prep=None):
@@ -164,11 +165,13 @@ class AgentExecutionEngine:
                 "notes": issues if mode != "llm" else []}
 
     # ---- F03 ----
-    def swap_meal(self, day, meal, reason="", max_prep=None, use_llm=True):
+    def swap_meal(self, day, meal, reason="", max_prep=None, use_llm=True, extra_allergens=()):
         cur = next((s for s in self.plan.get_plan() if s["day"] == day and s["meal"] == meal), None)
         if not cur: return {"ok": False, "issues": [f"No meal planned for day {day} {meal}"], "suggestions": []}
         lc = self.last_ctx or {}
-        ctx = self._ctx(budget=None, kcal=None, diet=lc.get("diet"), allergens=lc.get("allergens") or ())
+        allergens = sorted(set(lc.get("allergens") or ()) | set(extra_allergens))      # allergens named in the swap request count too
+        if extra_allergens and self.last_ctx is not None: self.last_ctx["allergens"] = allergens
+        ctx = self._ctx(budget=None, kcal=None, diet=lc.get("diet"), allergens=allergens)
         used = {s["recipe_id"] for s in self.plan.get_plan()}
         pool = [r for r in self._pool(ctx, max_prep if max_prep is not None else lc.get("max_prep")) if meal in r["meals"] and r["id"] != cur["recipe_id"]]
         fresh = [r for r in pool if r["id"] not in used] or pool
